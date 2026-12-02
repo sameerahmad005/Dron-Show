@@ -1,0 +1,7 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "NOTICE.txt": "2c2bb29136d405ccdbd087d6a5fc52e86981bf6e3c0c9bd2cca44f11e9e60ec0",
+    "logo.png": "c2f9d24b87bdaff16012ae6d4ae9401c572cff950f0f14bb3e3f40983cbba576"
+  }
+}

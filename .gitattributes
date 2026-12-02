@@ -1,0 +1,3 @@
+# Integrity-checked assets must be byte-identical on every platform.
+droneshow/assets/* -text
+*.sh text eol=lf

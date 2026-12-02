@@ -1,0 +1,4 @@
+# Optional extras: AI background removal and face detection.
+rembg>=2.0
+onnxruntime>=1.16
+opencv-python-headless>=4.8,<5  # 5.x no longer bundles the face model

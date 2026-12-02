@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+screenshot_*.png
+*.mp4
+!docs/*.mp4
+server/data/
+web/node_modules/
+web/.next/
+web/.env*.local
+.env
+
+# personal photos and generated media (never publish someone's face by accident)
+image.jpeg
+*.jpg
+*.jpeg
+!web/public/**/*.jpg
+docs/portrait-before-after.png
+# local tooling
+.claude/
+.pytest_cache/
+web/.env.local

@@ -1,0 +1,68 @@
+# Drone Show
+# Copyright (c) 2026 Sameer Ahmad Ansari.
+# Developed by Sameer Ahmad.
+# GitHub: https://github.com/sameerahmad005
+# All rights reserved.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    name: Engine + render service (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      # shared CI runners are slow and noisy; the default local budget is 120 ms/frame
+      DRONESHOW_PERF_MS: "400"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install FFmpeg
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Verify packaged assets
+        run: python -m droneshow --verify-integrity
+      - name: Tests
+        run: python -m pytest -q
+      - name: CLI smoke export
+        run: |
+          python -c "from tests.conftest import draw_face; draw_face(360, 480).save('ci_face.png')"
+          python -m droneshow --photo ci_face.png --text CI --quality low --drones 400 --size 180x320 --duration 6 --fps 12 --export ci.mp4
+
+  web:
+    name: Web app (lint + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build

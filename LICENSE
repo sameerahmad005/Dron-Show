@@ -1,0 +1,42 @@
+DRONE SHOW - PROPRIETARY SOFTWARE LICENSE
+
+Copyright (c) 2026 Sameer Ahmad Ansari. All rights reserved.
+Developed by Sameer Ahmad (https://github.com/sameerahmad005).
+
+1. Ownership. The Drone Show software, including its source code, rendering
+   engine, sound engine, web application, documentation, logo and other assets
+   (the "Software"), is owned by Sameer Ahmad Ansari ("Owner") and is protected
+   by copyright law and international treaties.
+
+2. Permitted use. Subject to these terms, you may view the source code and run
+   the Software for personal, non-commercial evaluation. You may keep videos you
+   create with the Software from your own photographs for personal use.
+
+3. Restrictions. Without the Owner's prior written permission you may not:
+   (a) copy, modify, merge, translate or create derivative works of the Software,
+       except as needed to run it under section 2;
+   (b) distribute, sublicense, sell, rent, lease, host as a service, or otherwise
+       make the Software available to third parties;
+   (c) use the Software or its output for commercial purposes;
+   (d) remove, alter or obscure any copyright, ownership, attribution or license
+       notice in the Software or in its exported video metadata.
+
+4. Third-party components. The Software depends on separately licensed open-source
+   packages (for example NumPy, Pillow, pygame-ce, FFmpeg, Next.js, React and
+   Tailwind CSS). Those packages remain under their own licenses; this license
+   does not restrict rights granted by them.
+
+5. User content. You retain all rights to photographs and files you supply. You
+   are responsible for having the right to use any photo, logo or audio you load.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
+   AND NON-INFRINGEMENT.
+
+7. Limitation of liability. IN NO EVENT SHALL THE OWNER BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE SOFTWARE.
+
+8. Termination. This license terminates automatically if you breach it. On
+   termination you must stop using and delete all copies of the Software.
+
+For licensing enquiries: https://sameerahmadansari.me

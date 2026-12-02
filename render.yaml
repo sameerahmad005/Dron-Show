@@ -1,0 +1,25 @@
+# Drone Show
+# Copyright (c) 2026 Sameer Ahmad Ansari.
+# Developed by Sameer Ahmad.
+# GitHub: https://github.com/sameerahmad005
+# All rights reserved.
+#
+# Example Render.com blueprint for the render service (any Docker host works the same way).
+services:
+  - type: web
+    name: droneshow-render
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: droneshow-data
+      mountPath: /data
+      sizeGB: 5
+    envVars:
+      - key: DRONESHOW_CORS_ORIGINS
+        sync: false          # e.g. https://your-app.vercel.app
+      - key: DRONESHOW_STORAGE
+        value: local         # or s3 (+ DRONESHOW_S3_* and AWS_* credentials)
+      - key: DRONESHOW_WORKERS
+        value: "1"

@@ -1,0 +1,6 @@
+web/
+.git/
+**/__pycache__/
+server/data/
+*.mp4
+.pytest_cache/

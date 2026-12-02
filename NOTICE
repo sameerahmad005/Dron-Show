@@ -1,0 +1,16 @@
+Drone Show
+Copyright (c) 2026 Sameer Ahmad Ansari. Developed by Sameer Ahmad.
+
+Original works in this distribution
+  - All source code, the Drone Show emblem (droneshow/assets/logo.png), and every
+    sound effect and music cue, which are synthesised procedurally at run time by
+    droneshow/audio. No third-party audio recordings or commercial music are bundled.
+
+Third-party software (used under their own licenses, not bundled in this repository)
+  - NumPy (BSD-3-Clause), Pillow (MIT-CMU / HPND), pygame-ce (LGPL-2.1),
+    imageio-ffmpeg (BSD-2-Clause) which downloads an FFmpeg build (LGPL/GPL),
+    FastAPI (MIT), Uvicorn (BSD-3-Clause), Next.js (MIT), React (MIT),
+    Tailwind CSS (MIT).
+  - Optional: rembg (MIT) with U^2-Net models, OpenCV (Apache-2.0).
+
+User-supplied photos, logos and audio files remain the property of their owners.

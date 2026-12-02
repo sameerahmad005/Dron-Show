@@ -1,0 +1,26 @@
+# Drone Show
+# Copyright (c) 2026 Sameer Ahmad Ansari.
+# Developed by Sameer Ahmad.
+# GitHub: https://github.com/sameerahmad005
+# All rights reserved.
+#
+# Local full stack without paid services:  docker compose up --build
+#   web    -> http://localhost:3000   (Next.js)
+#   render -> http://localhost:8000   (FastAPI + FFmpeg worker, local disk storage)
+services:
+  render:
+    build: { context: ., dockerfile: server/Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      DRONESHOW_CORS_ORIGINS: http://localhost:3000
+    volumes: ["render-data:/data"]
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    command: sh -c "npm ci && npm run dev -- -H 0.0.0.0"
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_RENDER_API_URL: http://localhost:8000
+    volumes: ["./web:/web", "/web/node_modules"]
+volumes:
+  render-data:
