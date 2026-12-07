@@ -19,9 +19,13 @@ A swarm lifts off the ground, spins into a vortex, and locks into a rotating sph
 | Website | https://sameerahmadansari.me |
 | Version | 2.0.0 |
 
-> **Screenshots / demo video:** add `docs/preview.png` and `docs/demo.mp4` here.
->
-> `![Drone Show preview](docs/preview.png)`
+### Preview
+
+[![Drone Show preview: every formation, then the portrait, then the drones scatter away](docs/preview.gif)](docs/preview.mp4)
+
+*Captured from the live web page (click it for the [full 73-second MP4 with the soundtrack](docs/preview.mp4)).*
+
+The site's homepage is this show running live in the browser. It is not a video. The drones are drawn in real time as round LED lights over the whole page, the soundtrack stays in sync, and the show loops forever.
 
 ---
 
@@ -29,6 +33,7 @@ A swarm lifts off the ground, spins into a vortex, and locks into a rotating sph
 
 - [Features](#features)
 - [Quick start](#quick-start)
+- [Your own show page on Vercel](#your-own-show-page-on-vercel)
 - [Installation](#installation)
 - [Command line](#command-line)
 - [Video export](#video-export)
@@ -72,7 +77,7 @@ A swarm lifts off the ground, spins into a vortex, and locks into a rotating sph
 - Live window (pygame) with pause, restart, fullscreen, screenshots, mute and volume keys.
 - MP4 export: H.264 + AAC. The audio length equals the video length exactly. Ownership metadata is embedded.
 - Quality presets Low, Medium, High and Ultra. Everything runs on the CPU; no GPU is needed.
-- Web app (Next.js on Vercel) with a real-time browser preview, plus a Python render service for the final video.
+- Web app (Next.js on Vercel). The homepage is a live, looping show of one photo with every formation and a synced soundtrack, drawn as steady round LED dots that scatter off-screen at the end. A real-time preview and a Python render service produce downloadable MP4s.
 
 ---
 
@@ -88,6 +93,67 @@ Without `--photo`, the newest image in the current folder is used. By default th
 ```powershell
 python drone_show.py --photo me.jpg --text "HAPPY BIRTHDAY" --formations heart,spiral --export show.mp4
 ```
+
+---
+
+## Your own show page on Vercel
+
+The homepage plays one fixed show: one photo, one name and every formation, looping with its soundtrack. To make the same page with your own photo and name:
+
+> **Licence first.** This project is proprietary (see [LICENSE](LICENSE)). Running it yourself for personal, non-commercial use is allowed. Copying or changing the code, or putting your copy online for other people, needs written permission from the owner. Ask before you publish a copy.
+
+**1. Get the code**
+
+Fork this repository on GitHub, or clone it:
+
+```powershell
+git clone https://github.com/sameerahmad005/Dron-Show.git
+cd Dron-Show
+```
+
+**2. Change the photo**
+
+Replace `web/public/me/photo.jpg` with your own photo. Keep the name `photo.jpg` (it must be a JPG). A clear, front-facing head-and-shoulders photo with a plain background works best. Any size is fine; it is scaled down automatically.
+
+**3. Change the name**
+
+| What | Where |
+|---|---|
+| Name in drones (the caption formation) | `MY_TEXT` in `web/src/components/MyShow.tsx`, e.g. `"AARZOO"`. Short names in capitals look best. |
+| Name on the page, links and footer | `owner`, `developer`, `github`, `repo` and `website` in `web/src/lib/about.ts` |
+| Formations and their order | `ALL_SHAPES` in `web/src/components/MyShow.tsx` |
+
+**4. Remake the soundtrack (only if you changed the formations)**
+
+`web/public/me/soundtrack.mp3` is timed to the show. Changing the photo or the name keeps the same timing, so the current file still fits. If you add, remove or reorder formations, render a new one with the Python engine, using the same list as `ALL_SHAPES`:
+
+```powershell
+pip install -r requirements.txt
+python -m droneshow --photo web/public/me/photo.jpg --text "AARZOO" --formations spiral,helix,double_sphere,heart,star,wave,logo,text --export-audio soundtrack.wav
+```
+
+Then convert it to MP3 with FFmpeg (the copy bundled with `imageio-ffmpeg` works too):
+
+```powershell
+ffmpeg -i soundtrack.wav -codec:a libmp3lame -b:a 160k web/public/me/soundtrack.mp3
+```
+
+**5. Check it locally**
+
+```powershell
+cd web; npm install; npm run dev
+```
+
+Open http://localhost:3000. Add `?t=60` to the address to jump to 60 seconds in. Browsers start every visit muted, so click **Tap for sound**.
+
+**6. Deploy on Vercel**
+
+1. Push your copy to your own GitHub repository.
+2. In Vercel, choose **Add New → Project** and import that repository.
+3. Set **Root Directory** to `web`. Keep the Next.js preset and the default build command.
+4. Click **Deploy**. No environment variables are needed for the show page.
+
+Every push to the main branch redeploys the site automatically. `NEXT_PUBLIC_RENDER_API_URL` and the render service are only needed for the **MP4 export** feature of the `/create` page (see [Web app and deployment](#web-app-and-deployment)).
 
 ---
 
