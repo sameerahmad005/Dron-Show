@@ -29,7 +29,12 @@ export interface PreviewInput {
   width: number;
   height: number;
   seed?: number;
+  /** How the show ends: fade to black (default) or drones scatter off-screen in every direction. */
+  outro?: "fade" | "scatter";
 }
+
+/** Seconds at the end of a "scatter" outro during which the drones fly away. */
+export const SCATTER_SECONDS = 2.6;
 
 const h01 = (i: number, s: number) => {
   const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
@@ -123,6 +128,7 @@ export class Preview {
   private P: Float32Array;
   private C: Float32Array;
   private B: Float32Array;
+  private scatter: boolean;
 
   constructor(private out: HTMLCanvasElement, inp: PreviewInput) {
     this.W = out.width = inp.width;
@@ -130,6 +136,7 @@ export class Preview {
     this.U = Math.min(this.W, (this.H * 9) / 16);
     const n = (this.n = Math.max(0, Math.min(PREVIEW_MAX_DRONES, Math.round(inp.drones))));
     const seed = inp.seed ?? 7;
+    this.scatter = inp.outro === "scatter";
     const rng = mulberry32(seed);
     const halfW = this.W / (2 * this.U), halfH = this.H / (2 * this.U);
     const caption = !!inp.text.trim();
@@ -306,6 +313,23 @@ export class Preview {
       C.set(Bc);
       B.set(Bb);
     }
+    // scatter outro: every drone breaks away on its own heading and accelerates out of frame
+    const t0 = tl.duration - SCATTER_SECONDS;
+    if (this.scatter && t > t0) {
+      const u = (t - t0) / SCATTER_SECONDS;
+      for (let i = 0; i < n; i++) {
+        const d = 0.4 * h01(i, 91);
+        const e = clamp((u - d) / (1 - d), 0, 1);
+        if (e <= 0) continue;
+        const x = P[i * 3], y = P[i * 3 + 1];
+        const a = Math.atan2(y + 0.05, x) + (h01(i, 92) - 0.5) * 2.2;
+        const up = 0.5 + 0.5 * h01(i, 93);
+        const dist = (3.5 + 3 * h01(i, 94)) * e * e;
+        P[i * 3] += Math.cos(a) * dist;
+        P[i * 3 + 1] += (Math.sin(a) * 0.8 + up * 0.5) * dist;
+        P[i * 3 + 2] += (h01(i, 95) - 0.5) * 1.5 * dist;
+      }
+    }
     // twinkle, sparkles, shimmer, sphere pulse
     const spark = windowAmount(tl.sparkles, t);
     const shimmer = tl.shimmerAfter !== null && t > tl.shimmerAfter ? Math.min(1, (t - tl.shimmerAfter) / 1.5) : 0;
@@ -428,7 +452,8 @@ export class Preview {
     g.drawImage(this.blur2, 0, 0, W, H);
     g.globalCompositeOperation = "source-over";
     // fade in / out
-    const fade = Math.min(sstep(t / 0.8), sstep((this.tl.duration - t) / 1.2));
+    // (a scatter outro ends on the empty sky the intro starts from, so it loops without a black frame)
+    const fade = this.scatter ? 1 : Math.min(sstep(t / 0.8), sstep((this.tl.duration - t) / 1.2));
     if (fade < 1) {
       g.globalAlpha = 1 - fade;
       g.fillStyle = "#000";

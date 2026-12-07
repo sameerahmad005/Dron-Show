@@ -11,6 +11,7 @@ export const ABOUT = {
   owner: "Sameer Ahmad Ansari",
   developer: "Sameer Ahmad",
   github: "https://github.com/sameerahmad005",
+  repo: "https://github.com/sameerahmad005/Dron-Show",
   website: "https://sameerahmadansari.me",
   copyright: "Copyright (c) 2026 Sameer Ahmad Ansari. All rights reserved.",
 } as const;

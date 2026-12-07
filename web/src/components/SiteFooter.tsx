@@ -14,7 +14,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-mist sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>{ABOUT.copyright} Developed by {ABOUT.developer}.</p>
         <div className="flex gap-4">
-          <a href={ABOUT.github} className="hover:text-snow" rel="noopener noreferrer" target="_blank">GitHub</a>
+          <a href={ABOUT.repo} className="hover:text-snow" rel="noopener noreferrer" target="_blank">GitHub</a>
           <a href={ABOUT.website} className="hover:text-snow" rel="noopener noreferrer" target="_blank">Website</a>
           <Link href="/about" className="hover:text-snow">About &amp; copyright</Link>
         </div>

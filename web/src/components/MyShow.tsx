@@ -63,7 +63,7 @@ export function MyShow() {
       }).cloud;
       show = new Preview(cv, {
         drones: n, theme: s.theme, text: MY_TEXT, formations: ALL_SHAPES, duration: null, fireworks: true,
-        portrait, caption, logo: null, custom: null, width: W, height: H,
+        portrait, caption, logo: null, custom: null, width: W, height: H, outro: "scatter",
       });
     };
     const onResize = () => {
