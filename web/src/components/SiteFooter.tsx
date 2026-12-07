@@ -10,7 +10,7 @@ import { ABOUT } from "@/lib/about";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="relative z-10 mt-auto border-t border-line bg-ink-950/60 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-mist sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>{ABOUT.copyright} Developed by {ABOUT.developer}.</p>
         <div className="flex gap-4">
