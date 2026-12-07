@@ -19,8 +19,8 @@ export const MY_PHOTO = "/me/photo.jpg";
 export const MY_SOUND = "/me/soundtrack.mp3";
 export const MY_TEXT = "SAMEER";
 const ALL_SHAPES = ["spiral", "helix", "double_sphere", "heart", "star", "wave", "logo", "text"];
-/** Longest canvas side in pixels; the canvas is stretched to the window without distortion. */
-const LONG_SIDE = 1100;
+/** Cap on the canvas's longest side; below it the canvas matches the screen's real pixels so drones stay crisp. */
+const MAX_LONG_SIDE = 1600;
 
 /** The whole page is a live drone-show sky: the owner's photo and every shape, looping forever. */
 export function MyShow() {
@@ -52,7 +52,7 @@ export function MyShow() {
     const build = () => {
       if (!bm) return;
       const vw = window.innerWidth, vh = window.innerHeight;
-      const k = LONG_SIDE / Math.max(vw, vh);
+      const k = Math.min(MAX_LONG_SIDE / Math.max(vw, vh), window.devicePixelRatio || 1);
       const W = Math.round(vw * k), H = Math.round(vh * k);
       const U = Math.min(W, (H * 9) / 16);
       const s = DEFAULT_SETTINGS;
@@ -63,7 +63,7 @@ export function MyShow() {
       }).cloud;
       show = new Preview(cv, {
         drones: n, theme: s.theme, text: MY_TEXT, formations: ALL_SHAPES, duration: null, fireworks: true,
-        portrait, caption, logo: null, custom: null, width: W, height: H, outro: "scatter",
+        portrait, caption, logo: null, custom: null, width: W, height: H, outro: "scatter", look: "led",
       });
     };
     const onResize = () => {

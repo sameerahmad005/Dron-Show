@@ -31,6 +31,8 @@ export interface PreviewInput {
   seed?: number;
   /** How the show ends: fade to black (default) or drones scatter off-screen in every direction. */
   outro?: "fade" | "scatter";
+  /** "led": steady round LED dots with a soft glow and no trails/sparkle flashes, like real show drones. */
+  look?: "classic" | "led";
 }
 
 /** Seconds at the end of a "scatter" outro during which the drones fly away. */
@@ -129,6 +131,7 @@ export class Preview {
   private C: Float32Array;
   private B: Float32Array;
   private scatter: boolean;
+  private led: boolean;
 
   constructor(private out: HTMLCanvasElement, inp: PreviewInput) {
     this.W = out.width = inp.width;
@@ -137,6 +140,7 @@ export class Preview {
     const n = (this.n = Math.max(0, Math.min(PREVIEW_MAX_DRONES, Math.round(inp.drones))));
     const seed = inp.seed ?? 7;
     this.scatter = inp.outro === "scatter";
+    this.led = inp.look === "led";
     const rng = mulberry32(seed);
     const halfW = this.W / (2 * this.U), halfH = this.H / (2 * this.U);
     const caption = !!inp.text.trim();
@@ -331,6 +335,12 @@ export class Preview {
       }
     }
     // twinkle, sparkles, shimmer, sphere pulse
+    if (this.led) {
+      // real drones hold a steady LED colour; only the sphere breathes with the beat
+      const pulse = ph.name === "sphere" ? Math.pow(0.5 + 0.5 * Math.cos((2 * Math.PI * t * tl.bpm) / 60), 6) * 0.12 : 0;
+      if (pulse) for (let i = 0; i < n; i++) B[i] *= 1 + pulse;
+      return;
+    }
     const spark = windowAmount(tl.sparkles, t);
     const shimmer = tl.shimmerAfter !== null && t > tl.shimmerAfter ? Math.min(1, (t - tl.shimmerAfter) / 1.5) : 0;
     const pulse = ph.name === "sphere" ? Math.pow(0.5 + 0.5 * Math.cos((2 * Math.PI * t * tl.bpm) / 60), 6) * 0.25 : 0;
@@ -351,7 +361,7 @@ export class Preview {
     const cam = this.camera(t);
     // trails: decay scaled by elapsed time (0.62 per 1/30 s)
     const dt = this.lastT < 0 || t < this.lastT || t - this.lastT > 0.5 ? 1 : t - this.lastT;
-    const decay = dt >= 1 ? 0 : Math.pow(0.62, dt * 30);
+    const decay = dt >= 1 || this.led ? 0 : Math.pow(0.62, dt * 30);
     this.lastT = t;
     for (let i = 0; i < buf.length; i++) buf[i] *= decay;
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
@@ -375,12 +385,35 @@ export class Preview {
       buf[o] += r * w01; buf[o + 1] += g * w01; buf[o + 2] += b * w01;
       buf[o + 3] += r * w11; buf[o + 4] += g * w11; buf[o + 5] += b * w11;
     };
+    // LED look: a round dot (bright core + soft gaussian halo) whose size follows depth
+    const dot = (x: number, y: number, z: number, r: number, g: number, b: number, inten: number) => {
+      const X = x * cy + z * sy, Z0 = -x * sy + z * cy, Y0 = y - cam.ty;
+      const Y = Y0 * cp - Z0 * sp, Z = Y0 * sp + Z0 * cp;
+      const zc = cam.dist - Z;
+      if (zc < 0.2) return;
+      const k = BASE_DIST / zc;
+      const sx = cx0 + X * k * U, syy = cy0 - Y * k * U;
+      if (sx < 2 || syy < 2 || sx >= W - 3 || syy >= H - 3) return;
+      const sig = clamp(0.55 * k * (U / 360) ** 0.5, 0.45, 1.6), inv = 1 / (2 * sig * sig);
+      const v = inten * Math.min(1.4, k);
+      const ix = Math.round(sx), iy = Math.round(syy), fx = sx - ix, fy = syy - iy;
+      for (let dy = -2; dy <= 2; dy++) {
+        const ey = (dy - fy) * (dy - fy);
+        let o = ((iy + dy) * W + ix - 2) * 3;
+        for (let dx = -2; dx <= 2; dx++, o += 3) {
+          const w = Math.exp(-((dx - fx) * (dx - fx) + ey) * inv) * v;
+          if (w < 0.5) continue;
+          buf[o] += r * w; buf[o + 1] += g * w; buf[o + 2] += b * w;
+        }
+      }
+    };
     if (n > 0) {
       this.drones(t);
       const P = this.P, C = this.C, B = this.B;
+      const paint = this.led ? dot : splat, gain = this.led ? 200 : 230;
       for (let i = 0; i < n; i++) {
         if (B[i] <= 0.004) continue;
-        splat(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], C[i * 3], C[i * 3 + 1], C[i * 3 + 2], B[i] * 230 * exposure);
+        paint(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], C[i * 3], C[i * 3 + 1], C[i * 3 + 2], B[i] * gain * exposure);
       }
     }
     // fireworks (analytic drag + gravity, so any t can be sampled directly)
